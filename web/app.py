@@ -8,7 +8,7 @@
 # ///
 """paraligilo web — minimal upload form + background alignment job + download.
 
-Run:  ./web/app.py  (binds 0.0.0.0:8088)
+Run:  ./web/app.py  (binds 127.0.0.1:8088; PARALIGILO_HOST overrides)
 Or:   uvicorn web.app:app --reload
 """
 import asyncio
@@ -452,7 +452,9 @@ async def download(request: Request, job_id: str, kind: str):
 if __name__ == "__main__":
     import uvicorn
     port = int(os.environ.get("PORT", "8088"))
+    # loopback by default: nginx proxies to 127.0.0.1; 0.0.0.0 would expose the app to the tailnet
+    host = os.environ.get("PARALIGILO_HOST", "127.0.0.1")
     root_path = os.environ.get("PARALIGILO_ROOT_PATH", "")
-    uvicorn.run(app, host="0.0.0.0", port=port, log_level="info",
+    uvicorn.run(app, host=host, port=port, log_level="info",
                 root_path=root_path,
                 forwarded_allow_ips="*")  # trust nginx's X-Forwarded-*
