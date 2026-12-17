@@ -15,7 +15,7 @@ from pathlib import Path
 
 import numpy as np
 from dotenv import load_dotenv
-from openai import OpenAI
+from netguard import strict_openai_client
 
 MODELS = {
     "text-embedding-3-small": 1536,
@@ -94,7 +94,7 @@ def main():
     ap.add_argument("--model", default="text-embedding-3-small", choices=list(MODELS))
     args = ap.parse_args()
     load_env()
-    client = OpenAI()
+    client = strict_openai_client()
     rows = [json.loads(l) for l in Path(args.jsonl).read_text().splitlines() if l.strip()]
     texts = [r["text"] for r in rows]
     db = cache_open()

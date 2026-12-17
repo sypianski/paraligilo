@@ -13,7 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 from embed import load_env
-from openai import OpenAI
+from netguard import strict_openai_client
 
 MODEL = "gpt-4o-mini"
 
@@ -79,7 +79,7 @@ def main():
     print(f"  LLM-rescoring {len(cands)} pairs (conf<{args.max_conf})", file=sys.stderr)
 
     load_env()
-    client = OpenAI()
+    client = strict_openai_client()
 
     counts = {"yes": 0, "partial": 0, "no": 0, "fail": 0}
     def work(idx):

@@ -270,10 +270,10 @@
     <div class="field">
       <label class="lbl">API key <span class="hint">used only to embed; never stored or logged</span></label>
       <input type="password" name="api_key" placeholder="sk-…" autocomplete="off">
-      <p class="check" style="display:block; margin-top:0.4rem; font-size:0.85rem; color:var(--ink-mute); font-style:italic;">Any OpenAI-compatible endpoint works — OpenAI, OpenRouter, Together, Groq, Mistral, vLLM, Ollama. Set a base URL below if not OpenAI.</p>
+      <p class="check" style="display:block; margin-top:0.4rem; font-size:0.85rem; color:var(--ink-mute); font-style:italic;">Any OpenAI-compatible endpoint works — OpenAI, OpenRouter, Together, Groq, Mistral, vLLM, Ollama. Set a base URL below if not OpenAI (public https endpoints only; localhost or private-network servers need the CLI).</p>
     </div>
     <div class="field">
-      <label class="lbl">Base URL <span class="hint">optional; defaults to <code>https://api.openai.com/v1</code></span></label>
+      <label class="lbl">Base URL <span class="hint">optional; defaults to <code>https://api.openai.com/v1</code>; must be a public <code>https</code> endpoint</span></label>
       <input type="text" name="base_url" placeholder="https://openrouter.ai/api/v1" autocomplete="off">
     </div>
     {% if has_server_key %}

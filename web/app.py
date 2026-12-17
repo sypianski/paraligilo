@@ -43,6 +43,8 @@ from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
 
 ROOT = Path(__file__).resolve().parent.parent     # paraligilo/
+sys.path.insert(0, str(ROOT))
+from netguard import STRICT_ENV, UnsafeBaseURL, validate_base_url  # noqa: E402
 RUN_PY = ROOT / "run.py"
 JOBS_DIR = Path(os.environ.get("PARALIGILO_JOBS", "/tmp/paraligilo-jobs"))
 JOBS_DIR.mkdir(parents=True, exist_ok=True)
@@ -174,6 +176,8 @@ async def _run_pipeline(job_id: str, api_key: str, mode: str, llm: bool, base_ur
             env["OPENAI_BASE_URL"] = base_url
         else:
             env.pop("OPENAI_BASE_URL", None)
+        # Stage scripts: no redirects + re-check of the destination host (SSRF).
+        env[STRICT_ENV] = "1"
         cmd = [
             str(RUN_PY),
             str(j["orig_path"]),
@@ -305,7 +309,7 @@ async def start_align(
         raise HTTPException(400, "mode must be deterministic or ai")
 
     chosen_key = ""
-    chosen_base_url = base_url.strip()
+    chosen_base_url = base_url.strip() if mode == "ai" else ""
     if mode == "ai":
         chosen_key = api_key.strip()
         if not chosen_key:
@@ -314,6 +318,13 @@ async def start_align(
                 chosen_base_url = ""  # don't leak user-set base URL onto server key
             else:
                 raise HTTPException(400, "AI mode requires an API key (or check the server-key box if available)")
+
+    # SSRF guard: user-supplied endpoint must be https and resolve to public IPs only.
+    if chosen_base_url:
+        try:
+            chosen_base_url = await asyncio.to_thread(validate_base_url, chosen_base_url)
+        except UnsafeBaseURL as e:
+            raise HTTPException(400, f"Invalid base URL: {e}")
 
     # Disk floor
     if _disk_free_mb() < DISK_FLOOR_MB:

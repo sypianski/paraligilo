@@ -14,7 +14,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent))
 from embed import cache_open, embed_all, load_env
-from openai import OpenAI
+from netguard import strict_openai_client
 
 def main():
     ap = argparse.ArgumentParser()
@@ -59,7 +59,7 @@ def main():
         trans_texts.append(" ".join(rows_t[j]["text"] for j in p["trans"]))
 
     load_env()
-    client = OpenAI()
+    client = strict_openai_client()
     db = cache_open()
     vo = embed_all(orig_texts, client, db, args.model)
     vt = embed_all(trans_texts, client, db, args.model)
